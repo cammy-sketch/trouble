@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新年好運到 - 大家來找碴！</title>
+    <style>
+        :root {
+            --primary-color: #e63946;
+            --bg-color: #fdf0ed;
+            --gold: #ffb703;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .desc {
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        .score-board {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: white;
+            color: #333;
+            padding: 12px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.15);
+            margin-bottom: 25px;
+            border: 2px solid var(--primary-color);
+        }
+
+        /* 遊戲核心區塊 */
+        .game-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1000px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .canvas-card {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background: #fff3f3;
+            border: 6px solid #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================
+           純 CSS 繪製的新年福袋 (完全不需圖檔)
+           ========================================== */
+        .lucky-bag {
+            position: absolute;
+            width: 200px;
+            height: 220px;
+            bottom: 60px;
+            left: 100px;
+        }
+
+        /* 福袋身體 */
+        .bag-body {
+            position: absolute;
+            bottom: 0; width: 200px; height: 160px;
+            background: var(--primary-color);
+            border-radius: 50px 50px 30px 30px;
+            box-shadow: inset 0 -15px 30px rgba(0,0,0,0.2);
+        }
+
+        /* 福袋袋口褶皺 */
+        .bag-top {
+            position: absolute;
+            top: 25px; left: 25px; width: 150px; height: 50px;
+            background: #d90429;
+            border-radius: 50% 50% 0 0;
+        }
+
+        /* 福袋綁繩 */
+        .bag-rope {
+            position: absolute;
+            top: 55px; left: 15px; width: 170px; height: 16px;
+            background: var(--gold);
+            border-radius: 10px;
+            z-index: 2;
+        }
+
+        /* 福袋中文字 */
+        .bag-text {
+            position: absolute;
+            top: 85px; left: 50%;
+            transform: translateX(-50%);
+            color: var(--gold);
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 2px 2px 0px #7a0010;
+        }
+
+        /* 背景裝飾小星星 */
+        .star {
+            position: absolute;
+            background: var(--gold);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+        .star-1 { top: 60px; left: 50px; width: 30px; height: 30px; }
+        .star-2 { top: 80px; right: 50px; width: 25px; height: 25px; }
+
+        /* 地面陰影 */
+        .floor-shadow {
+            position: absolute;
+            bottom: 35px; left: 75px; width: 250px; height: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+        }
+
+        /* ==========================================
+           右邊題目圖的「4 個不同之處」CSS 微調
+           ========================================== */
+        /* 差異 1：右上角星星消失了 */
+        #right-zone .star-2 {
+            display: none; 
+        }
+        /* 差異 2：綁繩變成綠色 */
+        #right-zone .bag-rope {
+            background: #2a9d8f; 
+        }
+        /* 差異 3：中文字倒轉（福倒了） */
+        #right-zone .bag-text {
+            transform: translateX(-50%) rotate(180deg);
+            top: 75px;
+        }
+        /* 差異 4：底部陰影不見了 */
+        #right-zone .floor-shadow {
+            opacity: 0; 
+        }
+
+        /* ==========================================
+           點擊熱區與對應位置 (對準右邊卡片)
+           ========================================== */
+        .hotspot {
+            position: absolute;
+            cursor: pointer;
+            z-index: 20;
+            /* background: rgba(0, 0, 255, 0.2); */ /* 測試時可解開此行看熱區 */
+        }
+        #btn-star    { top: 70px; right: 40px; width: 45px; height: 45px; }
+        #btn-rope    { top: 210px; left: 110px; width: 180px; height: 30px; }
+        #btn-text    { top: 240px; left: 140px; width: 120px; height: 90px; }
+        #btn-shadow  { bottom: 25px; left: 70px; width: 260px; height: 40px; }
+
+        /* 答對時的綠色圈圈 */
+        .success-circle {
+            position: absolute;
+            border: 4px solid #2a9d8f;
+            border-radius: 50%;
+            background: rgba(42, 157, 143, 0.15);
+            pointer-events: none;
+            z-index: 30;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 獎勵彈窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 360px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: popIn 0.4s ease;
+        }
+
+        .modal-content h2 {
+            color: #2a9d8f;
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .reward-box {
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            background: #fff0f1;
+            padding: 12px;
+            border: 3px dashed var(--primary-color);
+            margin: 20px 0;
+            font-family: monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(230,57,70,0.3);
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #d90429;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧧 新春福袋來找碴 🧧</h1>
+        <p class="desc">請仔細觀察右邊的圖，找出與左邊圖檔 <b>4 個不同之處</b> 吧！</p>
+    </header>
+
+    <div class="score-board">
+        成功找到：<span id="score">0</span> / 4
+    </div>
+
+    <div class="game-container">
+        <div class="canvas-card" id="left-zone">
+            <div class="card-label">正確標準圖</div>
+            <div class="star star-1"></div>
+            <div class="star star-2"></div>
+            <div class="floor-shadow"></div>
+            <div class="lucky-bag">
+                <div class="bag-top"></div>
+                <div class="bag-body"></div>
+                <div class="bag-rope"></div>
+                <div class="bag-text">福</div>
+            </div>
+        </div>
+
+        <div class="canvas-card" id="right-zone">
+            <div class="card-label">請點擊這裡的不同處</div>
+            <div class="star star-1"></div>
+            <div class="star star-2"></div>
+            <div class="floor-shadow"></div>
+            <div class="lucky-bag">
+                <div class="bag-top"></div>
+                <div class="bag-body"></div>
+                <div class="bag-rope"></div>
+                <div class="bag-text">福</div>
+            </div>
+
+            <div class="hotspot" id="btn-star" data-x="345" data-y="90"></div>
+            <div class="hotspot" id="btn-rope" data-x="200" data-y="225"></div>
+            <div class="hotspot" id="btn-text" data-x="200" data-y="285"></div>
+            <div class="hotspot" id="btn-shadow" data-x="200" data-y="355"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="win-modal">
+        <div class="modal-content">
+            <h2>恭喜過關！ 🎉</h2>
+            <p>好眼力！你成功揪出了所有被亂改的地方！</p>
+            <p>這是您的活動專屬好禮代碼：</p>
+            <div class="reward-box">LUCKY-2026-FLY</div>
+            <button class="btn" onclick="resetGame()">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        let foundItems = new Set();
+        const scoreDisplay = document.getElementById('score');
+        const winModal = document.getElementById('win-modal');
+        const rightZone = document.getElementById('right-zone');
+
+        // 綁定點擊事件
+        document.querySelectorAll('.hotspot').forEach(item => {
+            item.addEventListener('click', function(e) {
+                const id = this.id;
+
+                // 防止重複點擊同一個地方
+                if (!foundItems.has(id)) {
+                    foundItems.add(id);
+                    
+                    // 更新得分
+                    scoreDisplay.textContent = foundItems.size;
+
+                    // 讀取設定好的中心點並繪製圈圈
+                    const targetX = parseInt(this.getAttribute('data-x'));
+                    const targetY = parseInt(this.getAttribute('data-y'));
+                    drawCircle(targetX, targetY);
+
+                    // 檢查是否全對
+                    if (foundItems.size === 4) {
+                        setTimeout(() => {
+                            winModal.style.display = 'flex';
+                        }, 600);
+                    }
+                }
+                e.stopPropagation();
+            });
+        });
+
+        // 在右圖內自動精準繪製答對綠圈
+        function drawCircle(x, y) {
+            const circle = document.createElement('div');
+            circle.className = 'success-circle';
+            
+            const size = 60; // 圈圈直徑
+            circle.style.width = size + 'px';
+            circle.style.height = size + 'px';
+            circle.style.left = (x - size / 2) + 'px';
+            circle.style.top = (y - size / 2) + 'px';
+            
+            rightZone.appendChild(circle);
+        }
+
+        // 重設遊戲
+        function resetGame() {
+            foundItems.clear();
+            scoreDisplay.textContent = '0';
+            winModal.style.display = 'none';
+            
+            // 移除所有綠色圈圈
+            document.querySelectorAll('.success-circle').forEach(el => el.remove());
+        }
+    </script>
+</body>
+</html>
